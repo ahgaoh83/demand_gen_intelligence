@@ -1,0 +1,703 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#060e1a;font-family:'Segoe UI',system-ui,sans-serif;color:#d8e8f4;font-size:13px}
+::-webkit-scrollbar{width:5px;background:#0a1628}
+::-webkit-scrollbar-thumb{background:#1a3050;border-radius:3px}
+.nav{background:#0d1c30;border-bottom:1px solid #1a3050;padding:0 20px;height:50px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:99}
+.logo{display:flex;align-items:center;gap:10px}
+.logo-mark{width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,#0B7A75,#12A89D);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#fff}
+.logo-text{font-size:11px;font-weight:600;color:#fff;line-height:1.2}
+.logo-sub{font-size:8px;color:#5c7a8a;letter-spacing:.1em}
+.tabs{display:flex;gap:2px}
+.tab{background:transparent;border:1px solid transparent;color:#5c7a8a;padding:4px 11px;border-radius:5px;cursor:pointer;font-size:10.5px;font-weight:600;transition:all .15s}
+.tab.active{background:rgba(11,122,117,.2);border-color:#0B7A75;color:#12A89D}
+.tab:hover:not(.active){background:rgba(255,255,255,.04);color:#d8e8f4}
+.badge{background:rgba(34,197,94,.1);border:1px solid rgba(34,197,94,.3);color:#4ade80;padding:2px 8px;border-radius:20px;font-size:9px;font-weight:700}
+.main{padding:16px 20px;max-width:1400px;margin:0 auto}
+.kpi-grid{display:grid;gap:10px;margin-bottom:14px}
+.kpi{background:linear-gradient(140deg,#0f2040,#0d1c30);border:1px solid #1a3050;border-radius:9px;padding:12px 14px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;top:0;left:0;width:3px;height:100%;border-radius:9px 0 0 9px}
+.kpi-label{font-size:8.5px;color:#5c7a8a;letter-spacing:.13em;font-weight:700;text-transform:uppercase;margin-bottom:4px}
+.kpi-value{font-size:22px;font-weight:700;color:#fff;line-height:1;font-family:'Courier New',monospace}
+.kpi-sub{font-size:9px;color:#3a6070;margin-top:3px}
+.kpi-delta{font-size:9.5px;font-weight:700;margin-top:3px}
+.panel{background:linear-gradient(140deg,#0f2040,#0d1c30);border:1px solid #1a3050;border-radius:9px;padding:14px 16px}
+.panel-head{font-size:8.5px;font-weight:700;letter-spacing:.16em;color:#D4920A;text-transform:uppercase;margin-bottom:10px}
+.chart-wrap{position:relative;width:100%}
+.row2{display:grid;gap:12px;margin-bottom:12px}
+.funnel-stage{display:flex;align-items:center;margin:1px 0;position:relative;cursor:default;transition:opacity .15s}
+.funnel-stage:hover{opacity:.85}
+.funnel-bar{height:32px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;transition:width .6s ease}
+.funnel-label{font-size:10px;font-weight:600;color:#fff}
+.funnel-val{font-size:10px;font-weight:700;font-family:'Courier New',monospace;color:#fff}
+.conv-arrow{font-size:9px;color:#5c7a8a;position:absolute;right:-36px;top:50%;transform:translateY(-50%)}
+.stage-row{display:grid;grid-template-columns:110px 1fr 60px 70px 80px;gap:6px;align-items:center;padding:6px 0;border-bottom:1px solid rgba(26,48,80,.4)}
+.stage-row:last-child{border-bottom:none}
+.tbl-head{font-size:8.5px;color:#5c7a8a;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.pill{padding:2px 8px;border-radius:12px;font-size:9px;font-weight:700;display:inline-block}
+.progress-bar{height:5px;background:rgba(255,255,255,.06);border-radius:3px;overflow:hidden}
+.progress-fill{height:100%;border-radius:3px}
+.ch-row{display:grid;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid rgba(26,48,80,.3)}
+.ch-row:last-child{border-bottom:none}
+.attr-tab{display:flex;gap:4px;margin-bottom:12px}
+.attr-btn{background:transparent;border:1px solid #1a3050;color:#5c7a8a;padding:3px 10px;border-radius:5px;cursor:pointer;font-size:9.5px;font-weight:600;transition:all .15s}
+.attr-btn.active{background:rgba(139,92,246,.2);border-color:#8b5cf6;color:#c4b5fd}
+.insight{padding:8px 10px;border-radius:6px;border-left:3px solid;margin-bottom:6px;font-size:10.5px;line-height:1.5}
+.camp-row{display:grid;align-items:center;gap:6px;padding:7px 0;border-bottom:1px solid rgba(26,48,80,.3);font-size:10.5px}
+.camp-row:last-child{border-bottom:none}
+</style>
+</head>
+<body>
+
+<div class="nav">
+  <div class="logo">
+    <div class="logo-mark">D</div>
+    <div>
+      <div class="logo-text">Demand Gen Intelligence</div>
+      <div class="logo-sub">FULL-FUNNEL ANALYTICS PLATFORM</div>
+    </div>
+  </div>
+  <div class="tabs" id="tabs"></div>
+  <div style="display:flex;gap:8px;align-items:center">
+    <span style="font-size:9px;color:#3a6070">TTM · Mar 2025–Mar 2026</span>
+    <span class="badge">● LIVE</span>
+  </div>
+</div>
+
+<div class="main" id="main"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const TABS = [
+  {id:'overview',  label:'Command Center'},
+  {id:'funnel',    label:'Demand Funnel'},
+  {id:'leads',     label:'Lead Gen'},
+  {id:'pipeline',  label:'Pipeline & Revenue'},
+  {id:'channels',  label:'Channels'},
+  {id:'campaigns', label:'Campaigns'},
+];
+
+const MONTHS = ['Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar'];
+const TREND = [
+  {sessions:38200,leads:1850,mqls:420,sqls:168,opps:101,pipeline:214000,spend:82000,cac:812},
+  {sessions:41500,leads:2010,mqls:456,sqls:183,opps:110,pipeline:264000,spend:86000,cac:782},
+  {sessions:39800,leads:1920,mqls:437,sqls:175,opps:105,pipeline:252000,spend:84000,cac:800},
+  {sessions:44200,leads:2140,mqls:486,sqls:194,opps:116,pipeline:278000,spend:91000,cac:784},
+  {sessions:46800,leads:2268,mqls:515,sqls:206,opps:124,pipeline:298000,spend:95000,cac:766},
+  {sessions:48500,leads:2350,mqls:540,sqls:216,opps:130,pipeline:312000,spend:98000,cac:754},
+  {sessions:52200,leads:2530,mqls:582,sqls:233,opps:140,pipeline:336000,spend:104000,cac:743},
+  {sessions:49800,leads:2415,mqls:556,sqls:222,opps:133,pipeline:320000,spend:99000,cac:744},
+  {sessions:38500,leads:1870,mqls:430,sqls:172,opps:103,pipeline:248000,spend:76000,cac:738},
+  {sessions:54200,leads:2630,mqls:605,sqls:242,opps:145,pipeline:348000,spend:108000,cac:745},
+  {sessions:58800,leads:2860,mqls:657,sqls:263,opps:158,pipeline:380000,spend:116000,cac:734},
+  {sessions:62500,leads:3040,mqls:702,sqls:281,opps:169,pipeline:406000,spend:122000,cac:722},
+];
+
+const CHANNELS = [
+  {name:'Organic Search',  sessions:212000,leads:8840,mqls:1892,pipeline:1280000,spend:0,     color:'#12A89D'},
+  {name:'Paid Search',     sessions:148000,leads:5920,mqls:1126,pipeline:820000, spend:298000,color:'#3b82f6'},
+  {name:'Email / Nurture', sessions:82000, leads:5494,mqls:1208,pipeline:680000, spend:42000, color:'#D4920A'},
+  {name:'Paid Social',     sessions:96000, leads:3840,mqls:691, pipeline:512000, spend:264000,color:'#8b5cf6'},
+  {name:'Content / SEO',   sessions:64000, leads:3200,mqls:736, pipeline:448000, spend:88000, color:'#f59e0b'},
+  {name:'Events / Webinar',sessions:24000, leads:1920,mqls:480, pipeline:384000, spend:196000,color:'#ec4899'},
+  {name:'Referral',        sessions:38000, leads:1900,mqls:418, pipeline:332000, spend:0,     color:'#22c55e'},
+  {name:'Direct',          sessions:56000, leads:2240,mqls:448, pipeline:300000, spend:0,     color:'#60a5fa'},
+];
+
+const CAMPAIGNS = [
+  {name:'ABM Dream 100 Q1',       channel:'Paid Social',  spend:62000,leads:420, mqls:118,pipeline:480000,roi:674,status:'Active'},
+  {name:'"State of GRC" Report',  channel:'Content',      spend:28000,leads:680, mqls:156,pipeline:312000,roi:1014,status:'Active'},
+  {name:'Spring Webinar Series',  channel:'Events',       spend:38000,leads:390, mqls:102,pipeline:294000,roi:674,status:'Active'},
+  {name:'G2 Review Campaign',     channel:'Paid Search',  spend:44000,leads:310, mqls:87, pipeline:276000,roi:527,status:'Paused'},
+  {name:'CFO Newsletter Sponsor', channel:'Email',        spend:18000,leads:240, mqls:62, pipeline:198000,roi:1000,status:'Active'},
+  {name:'Tech Compliance Guide',  channel:'Content',      spend:22000,leads:520, mqls:104,pipeline:184000,roi:736,status:'Active'},
+  {name:'LinkedIn ABM Tier 1',    channel:'Paid Social',  spend:54000,leads:280, mqls:76, pipeline:172000,roi:219,status:'Active'},
+  {name:'Google Brand Defense',   channel:'Paid Search',  spend:19000,leads:480, mqls:86, pipeline:148000,roi:679,status:'Active'},
+];
+
+const FUNNEL_STAGES = [
+  {name:'Target Universe',  vol:50000, label:'Total Addressable',  color:'#1a3050', conv:null},
+  {name:'Aware',            vol:32400, label:'Brand Touchpoint',   color:'#0B7A75', conv:'64.8%'},
+  {name:'Active Demand',    vol:19800, label:'Website Session',    color:'#12A89D', conv:'61.1%'},
+  {name:'Inquiry / Lead',   vol:3040,  label:'Form Submission',    color:'#D4920A', conv:'15.4%'},
+  {name:'MQL',              vol:702,   label:'Mktg Qualified Lead',color:'#F5B942', conv:'23.1%'},
+  {name:'SAL',              vol:527,   label:'Sales Accepted Lead', color:'#8b5cf6', conv:'75.1%'},
+  {name:'SQL',              vol:281,   label:'Sales Qualified Lead',color:'#6d28d9', conv:'53.3%'},
+  {name:'Opportunity',      vol:169,   label:'Active Pipeline',    color:'#3b82f6', conv:'60.1%'},
+  {name:'Closed Won',       vol:54,    label:'New Customer',       color:'#22c55e', conv:'32.0%'},
+];
+
+const ATTR_DATA = {
+  'First Touch':  {organic:34,paid_search:22,email:8,paid_social:14,events:12,referral:10},
+  'Last Touch':   {organic:18,paid_search:31,email:18,paid_social:16,events:9, referral:8},
+  'Linear':       {organic:26,paid_search:24,email:15,paid_social:15,events:11,referral:9},
+  'U-Shaped':     {organic:30,paid_search:26,email:12,paid_social:15,events:11,referral:6},
+  'Time Decay':   {organic:22,paid_search:28,email:20,paid_social:14,events:10,referral:6},
+};
+
+const charts = {};
+let activeTab = 'overview';
+let activeAttr = 'U-Shaped';
+
+function fmt(n){return n>=1000000?(n/1000000).toFixed(1)+'M':n>=1000?Math.round(n/1000)+'K':Math.round(n)}
+function fmtD(n){return n>=0?'▲ '+Math.abs(n)+'%':'▼ '+Math.abs(n)+'%'}
+function deltaColor(n){return n>=0?'#22c55e':'#ef4444'}
+
+function destroyCharts(){Object.values(charts).forEach(c=>{try{c.destroy()}catch(e){}});Object.keys(charts).forEach(k=>delete charts[k]);}
+
+function kpi(label,value,sub,delta,accent){
+  return `<div class="kpi" style="--a:${accent}">
+    <div style="position:absolute;top:0;left:0;width:3px;height:100%;background:${accent};border-radius:9px 0 0 9px"></div>
+    <div class="kpi-label">${label}</div>
+    <div class="kpi-value" style="font-size:${value.length>8?18:22}px">${value}</div>
+    ${sub?`<div class="kpi-sub">${sub}</div>`:''}
+    ${delta!=null?`<div class="kpi-delta" style="color:${deltaColor(delta)}">${fmtD(delta)} vs prior period</div>`:''}
+  </div>`;
+}
+
+function renderTabs(){
+  document.getElementById('tabs').innerHTML = TABS.map(t=>
+    `<button class="tab${t.id===activeTab?' active':''}" onclick="switchTab('${t.id}')">${t.label}</button>`
+  ).join('');
+}
+
+function switchTab(id){activeTab=id;destroyCharts();renderTabs();renderMain();}
+window.switchTab=switchTab;
+
+function switchAttr(a){activeAttr=a;destroyCharts();renderMain();}
+window.switchAttr=switchAttr;
+
+function renderMain(){
+  const m=document.getElementById('main');
+  m.innerHTML='';
+  const fns={overview:renderOverview,funnel:renderFunnel,leads:renderLeads,pipeline:renderPipeline,channels:renderChannels,campaigns:renderCampaigns};
+  fns[activeTab]&&fns[activeTab](m);
+}
+
+function renderOverview(m){
+  const last=TREND[11], prev=TREND[10];
+  const pipeTotal=TREND.reduce((s,t)=>s+t.pipeline,0);
+  const leadTotal=TREND.reduce((s,t)=>s+t.leads,0);
+  const mqlTotal=TREND.reduce((s,t)=>s+t.mqls,0);
+  const spendTotal=TREND.reduce((s,t)=>s+t.spend,0);
+  const mqlGrowth=Math.round((last.mqls-prev.mqls)/prev.mqls*100);
+  const leadGrowth=Math.round((last.leads-prev.leads)/prev.leads*100);
+
+  m.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(6,1fr)">
+      ${kpi('Total Leads (TTM)',fmt(leadTotal),'Annual lead volume',leadGrowth,'#12A89D')}
+      ${kpi('MQLs Generated',fmt(mqlTotal),'Mktg qualified leads',mqlGrowth,'#D4920A')}
+      ${kpi('SQLs / SALs',fmt(TREND.reduce((s,t)=>s+t.sqls,0)),'Sales qualified leads',11,'#8b5cf6')}
+      ${kpi('Pipeline Created','$'+fmt(pipeTotal),'Mktg-sourced pipeline',18,'#3b82f6')}
+      ${kpi('Revenue Influenced','$'+fmt(pipeTotal*1.62),'Direct + influenced',22,'#22c55e')}
+      ${kpi('Blended CAC','$'+(Math.round(spendTotal/TREND.reduce((s,t)=>s+t.opps,0))),'Per new opportunity',-5,'#f59e0b')}
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 280px">
+      <div class="panel">
+        <div class="panel-head">12-Month Funnel Trend — Leads · MQLs · SQLs · Opportunities</div>
+        <div class="chart-wrap" style="height:210px"><canvas id="cTrend"></canvas></div>
+        <div style="display:flex;gap:16px;margin-top:8px;flex-wrap:wrap">
+          ${[['Leads','#12A89D'],['MQLs','#D4920A'],['SQLs','#8b5cf6'],['Opps','#22c55e']].map(([l,c])=>
+            `<span style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:#5c7a8a"><span style="width:18px;height:2px;background:${c};border-radius:1px;display:inline-block"></span>${l}</span>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Revenue Attribution</div>
+        <div class="chart-wrap" style="height:170px"><canvas id="cAttr"></canvas></div>
+        <div style="margin-top:10px">
+          ${[['Mktg Sourced','#12A89D','$3.76M','39%'],['Mktg Influenced','#8b5cf6','$4.02M','42%'],['Non-Marketing','#1a3050','$1.84M','19%']].map(([l,c,v,p])=>
+            `<div style="display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:1px solid #0d1c30;font-size:10px">
+              <span style="display:flex;align-items:center;gap:6px;color:#7a94a8"><span style="width:8px;height:8px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>
+              <span style="color:#fff;font-weight:600;font-family:'Courier New',monospace">${v} <span style="color:#3a6070">${p}</span></span>
+            </div>`
+          ).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 260px">
+      <div class="panel">
+        <div class="panel-head">Monthly Pipeline Created ($K)</div>
+        <div class="chart-wrap" style="height:170px"><canvas id="cPipe"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Insights & Alerts</div>
+        <div style="display:flex;flex-direction:column;gap:6px;margin-top:4px">
+          <div class="insight" style="border-color:#22c55e;background:rgba(34,197,94,.05)">
+            <span style="color:#4ade80;font-weight:700;font-size:9.5px">● STRONG</span>
+            <div style="color:#d8e8f4;margin-top:2px">MQL volume grew <strong>+7% MoM</strong> — 6 consecutive months of growth. Q1 on pace to beat plan by 12%.</div>
+          </div>
+          <div class="insight" style="border-color:#f59e0b;background:rgba(245,158,11,.05)">
+            <span style="color:#fbbf24;font-weight:700;font-size:9.5px">● MONITOR</span>
+            <div style="color:#d8e8f4;margin-top:2px">MQL→SQL conversion at <strong>40.1%</strong> — down from 44% in Q3. Review SQL definition with Sales.</div>
+          </div>
+          <div class="insight" style="border-color:#12A89D;background:rgba(18,168,157,.05)">
+            <span style="color:#12A89D;font-weight:700;font-size:9.5px">● OPPORTUNITY</span>
+            <div style="color:#d8e8f4;margin-top:2px">Referral CPL = $0. Referral pipeline / dollar of investment outperforms all paid channels.</div>
+          </div>
+          <div class="insight" style="border-color:#ef4444;background:rgba(239,68,68,.05)">
+            <span style="color:#f87171;font-weight:700;font-size:9.5px">● ACTION NEEDED</span>
+            <div style="color:#d8e8f4;margin-top:2px">Paid Social ROAS dropped to 1.9x. Pause Tier-2 audiences. Review creative — last refresh was 47 days ago.</div>
+          </div>
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    charts.trend=new Chart(document.getElementById('cTrend'),{
+      type:'line',
+      data:{labels:MONTHS,datasets:[
+        {label:'Leads',data:TREND.map(t=>t.leads),borderColor:'#12A89D',backgroundColor:'rgba(18,168,157,.1)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+        {label:'MQLs',data:TREND.map(t=>t.mqls),borderColor:'#D4920A',backgroundColor:'rgba(212,146,10,.08)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+        {label:'SQLs',data:TREND.map(t=>t.sqls),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.08)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+        {label:'Opps',data:TREND.map(t=>t.opps),borderColor:'#22c55e',backgroundColor:'rgba(34,197,94,.08)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.5)'}},y:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.5)'}}}}
+    });
+    charts.attr=new Chart(document.getElementById('cAttr'),{
+      type:'doughnut',
+      data:{labels:['Mktg Sourced','Mktg Influenced','Non-Marketing'],datasets:[{data:[39,42,19],backgroundColor:['#12A89D','#8b5cf6','#1a3050'],borderWidth:0,hoverBorderWidth:2,hoverBorderColor:'#fff'}]},
+      options:{responsive:true,maintainAspectRatio:false,cutout:'68%',plugins:{legend:{display:false},tooltip:{callbacks:{label:ctx=>` ${ctx.label}: ${ctx.parsed}%`}}}}
+    });
+    charts.pipe=new Chart(document.getElementById('cPipe'),{
+      type:'bar',
+      data:{labels:MONTHS,datasets:[{data:TREND.map(t=>Math.round(t.pipeline/1000)),backgroundColor:MONTHS.map((_,i)=>i===11?'#D4920A':i>=9?'rgba(18,168,157,.7)':'rgba(26,48,80,.8)'),borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>'$'+v+'K'},grid:{color:'rgba(26,48,80,.5)'}}}}
+    });
+  },50);
+}
+
+function renderFunnel(m){
+  const cvRates=[
+    {mo:'Sep',l2mql:23.0,mql2sql:40.0,sql2opp:61.6,opp2win:32.0},
+    {mo:'Oct',l2mql:23.0,mql2sql:40.0,sql2opp:60.1,opp2win:31.5},
+    {mo:'Nov',l2mql:23.0,mql2sql:39.9,sql2opp:59.9,opp2win:32.1},
+    {mo:'Dec',l2mql:23.0,mql2sql:40.0,sql2opp:59.9,opp2win:31.8},
+    {mo:'Jan',l2mql:23.0,mql2sql:40.0,sql2opp:59.9,opp2win:32.0},
+    {mo:'Feb',l2mql:23.0,mql2sql:40.0,sql2opp:60.0,opp2win:32.0},
+    {mo:'Mar',l2mql:23.1,mql2sql:40.1,sql2opp:60.1,opp2win:32.1},
+  ];
+
+  const maxVol=FUNNEL_STAGES[0].vol;
+  const funnelHTML=FUNNEL_STAGES.map((s,i)=>{
+    const w=Math.max((s.vol/maxVol)*100,8);
+    return `<div style="display:flex;align-items:center;margin:1px 0">
+      <div style="width:${w}%;background:${s.color};height:30px;border-radius:4px;display:flex;align-items:center;justify-content:space-between;padding:0 10px;cursor:default;transition:width .5s">
+        <span style="font-size:9.5px;font-weight:600;color:#fff;white-space:nowrap">${s.name}</span>
+        <span style="font-size:9.5px;font-weight:700;color:#fff;font-family:'Courier New',monospace">${s.vol.toLocaleString()}</span>
+      </div>
+      ${s.conv?`<span style="margin-left:8px;font-size:9px;color:#5c7a8a;white-space:nowrap">↓ ${s.conv}</span>`:''}
+    </div>`;
+  }).join('');
+
+  m.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      ${kpi('Funnel Velocity','54d','Awareness → Close','-12','#12A89D')}
+      ${kpi('Lead → MQL','23.1%','Inquiry conversion',7,'#D4920A')}
+      ${kpi('MQL → SQL','40.1%','Qualification rate',-4,'#8b5cf6')}
+      ${kpi('SQL → Win','19.2%','Blended win rate',3,'#22c55e')}
+      ${kpi('Opp → Close','32.0%','From opp stage',2,'#3b82f6')}
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Demand Waterfall — Full Funnel (TOFU · MOFU · BOFU)</div>
+        <div style="padding:4px 0 0 0">${funnelHTML}</div>
+        <div style="display:flex;gap:16px;margin-top:10px;flex-wrap:wrap">
+          <span style="font-size:9px;color:#5c7a8a">TOFU</span>
+          <div style="display:flex;gap:6px">${[['#0B7A75','Awareness'],['#12A89D','Active Demand']].map(([c,l])=>`<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5c7a8a"><span style="width:8px;height:8px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>`).join('')}</div>
+          <span style="font-size:9px;color:#5c7a8a">MOFU</span>
+          <div style="display:flex;gap:6px">${[['#D4920A','Lead'],['#F5B942','MQL'],['#8b5cf6','SAL']].map(([c,l])=>`<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5c7a8a"><span style="width:8px;height:8px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>`).join('')}</div>
+          <span style="font-size:9px;color:#5c7a8a">BOFU</span>
+          <div style="display:flex;gap:6px">${[['#6d28d9','SQL'],['#3b82f6','Opp'],['#22c55e','Won']].map(([c,l])=>`<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5c7a8a"><span style="width:8px;height:8px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>`).join('')}</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Stage Conversion Rates — MoM Trend</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="cConv"></canvas></div>
+        <div style="display:flex;gap:14px;margin-top:8px;flex-wrap:wrap">
+          ${[['Lead→MQL %','#D4920A'],['MQL→SQL %','#8b5cf6'],['SQL→Opp %','#3b82f6'],['Opp→Win %','#22c55e']].map(([l,c])=>
+            `<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5c7a8a"><span style="width:14px;height:2px;background:${c};display:inline-block;border-radius:1px"></span>${l}</span>`
+          ).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="panel-head">Stage Volume Comparison — This Month vs Prior Month vs Goal</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="cStage"></canvas></div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    charts.conv=new Chart(document.getElementById('cConv'),{
+      type:'line',
+      data:{labels:cvRates.map(r=>r.mo),datasets:[
+        {label:'Lead→MQL%',data:cvRates.map(r=>r.l2mql),borderColor:'#D4920A',tension:.4,pointRadius:2,borderWidth:2},
+        {label:'MQL→SQL%',data:cvRates.map(r=>r.mql2sql),borderColor:'#8b5cf6',tension:.4,pointRadius:2,borderWidth:2},
+        {label:'SQL→Opp%',data:cvRates.map(r=>r.sql2opp),borderColor:'#3b82f6',tension:.4,pointRadius:2,borderWidth:2},
+        {label:'Opp→Win%',data:cvRates.map(r=>r.opp2win),borderColor:'#22c55e',tension:.4,pointRadius:2,borderWidth:2},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(26,48,80,.4)'},min:15,max:70}}}
+    });
+    const stageLabels=['Leads','MQLs','SQLs','Opps'];
+    const cur=[3040,702,281,169], prev=[2860,657,263,158], goal=[3000,690,276,166];
+    charts.stage=new Chart(document.getElementById('cStage'),{
+      type:'bar',
+      data:{labels:stageLabels,datasets:[
+        {label:'This Month',data:cur,backgroundColor:'#12A89D',borderRadius:3,barPercentage:.25},
+        {label:'Prior Month',data:prev,backgroundColor:'rgba(26,48,80,.8)',borderRadius:3,barPercentage:.25},
+        {label:'Goal',data:goal,backgroundColor:'rgba(212,146,10,.4)',borderRadius:3,barPercentage:.25},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.4)'}}}}
+    });
+  },50);
+}
+
+function renderLeads(m){
+  const bySource=CHANNELS.slice().sort((a,b)=>b.leads-a.leads);
+  const velocity=[
+    {mo:'Sep',lvr:3.2},{mo:'Oct',lvr:7.8},{mo:'Nov',lvr:-4.5},{mo:'Dec',lvr:-22.5},
+    {mo:'Jan',lvr:40.6},{mo:'Feb',lvr:8.7},{mo:'Mar',lvr:6.3}
+  ];
+  const scoring=[
+    {range:'0-24 Cold',count:8840,color:'#1a3050'},
+    {range:'25-49 Warm',count:6200,color:'#3a5070'},
+    {range:'50-74 Hot',count:4800,color:'#D4920A'},
+    {range:'75-89 MQL',count:2100,color:'#f59e0b'},
+    {range:'90-100 Sales Ready',count:560,color:'#22c55e'},
+  ];
+  const totalLeads=TREND.reduce((s,t)=>s+t.leads,0);
+
+  m.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      ${kpi('Total Leads (TTM)',fmt(totalLeads),'Gross inquiries',9,'#12A89D')}
+      ${kpi('Lead Velocity Rate','+6.3%','MoM qualified lead growth',null,'#D4920A')}
+      ${kpi('Avg. Time to MQL','18d','Inquiry → MQL stage',-22,'#8b5cf6')}
+      ${kpi('MQL Rate','23.1%','Leads → MQL conversion',7,'#3b82f6')}
+      ${kpi('Sales-Ready Leads','560','Score ≥ 90 this month',14,'#22c55e')}
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Lead Volume by Source (TTM)</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="cLSrc"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Lead Velocity Rate — MoM % Change in Qualified Leads</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="cLVR"></canvas></div>
+        <div style="margin-top:8px;padding:7px 10px;background:rgba(18,168,157,.08);border:1px solid rgba(18,168,157,.2);border-radius:6px;font-size:10px;color:#d8e8f4">
+          <strong style="color:#12A89D">Lead Velocity Rate (LVR)</strong> measures month-over-month % change in qualified leads — the leading indicator of future revenue.
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Lead Score Distribution — Current Month</div>
+        <div class="chart-wrap" style="height:160px"><canvas id="cScore"></canvas></div>
+        <div style="display:flex;gap:10px;margin-top:8px;flex-wrap:wrap">
+          ${scoring.map(s=>`<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5c7a8a"><span style="width:8px;height:8px;background:${s.color};border-radius:2px;display:inline-block"></span>${s.range.split(' ').slice(-1)[0]}</span>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Time in Stage — Lead Aging Analysis</div>
+        <div style="margin-top:4px">
+          <div style="display:grid;grid-template-columns:1fr 60px 60px;gap:6px;margin-bottom:8px">
+            <span class="tbl-head">Stage</span><span class="tbl-head" style="text-align:center">Avg Days</span><span class="tbl-head" style="text-align:center">Benchmark</span>
+          </div>
+          ${[
+            ['Inquiry → MQL','18d','≤ 21d','#22c55e'],
+            ['MQL → SAL','4d','≤ 5d','#22c55e'],
+            ['SAL → SQL','12d','≤ 14d','#22c55e'],
+            ['SQL → Opportunity','8d','≤ 10d','#22c55e'],
+            ['Opportunity → Close','24d','≤ 30d','#22c55e'],
+            ['Total Funnel Time','54d','≤ 60d','#22c55e'],
+          ].map(([stage,days,bench,c])=>`
+            <div class="stage-row" style="grid-template-columns:140px 60px 70px 1fr">
+              <span style="font-size:10.5px;color:#d8e8f4">${stage}</span>
+              <span style="font-size:11px;font-weight:600;color:#fff;font-family:'Courier New',monospace;text-align:center">${days}</span>
+              <span style="font-size:10px;color:#5c7a8a;text-align:center">${bench}</span>
+              <span class="pill" style="background:rgba(34,197,94,.12);color:#4ade80">On Target</span>
+            </div>`
+          ).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    charts.lsrc=new Chart(document.getElementById('cLSrc'),{
+      type:'bar',
+      data:{labels:bySource.map(c=>c.name),datasets:[{data:bySource.map(c=>c.leads),backgroundColor:bySource.map(c=>c.color),borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#7a94a8',font:{size:9.5}},grid:{display:false}}}}
+    });
+    const vColors=velocity.map(v=>v.lvr>=0?'rgba(34,197,94,.7)':'rgba(239,68,68,.7)');
+    charts.lvr=new Chart(document.getElementById('cLVR'),{
+      type:'bar',
+      data:{labels:velocity.map(v=>v.mo),datasets:[{data:velocity.map(v=>v.lvr),backgroundColor:vColors,borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(26,48,80,.4)'}}}}
+    });
+    charts.score=new Chart(document.getElementById('cScore'),{
+      type:'bar',
+      data:{labels:scoring.map(s=>s.range.split(' ').slice(0,1)[0]),datasets:[{data:scoring.map(s=>s.count),backgroundColor:scoring.map(s=>s.color),borderRadius:3}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.4)'}}}}
+    });
+  },50);
+}
+
+function renderPipeline(m){
+  const pipeByStage=[
+    {stage:'Awareness',val:0,color:'#1a3050'},
+    {stage:'MQL',val:168000,color:'#D4920A'},
+    {stage:'SQL',val:282000,color:'#8b5cf6'},
+    {stage:'Proposal',val:480000,color:'#3b82f6'},
+    {stage:'Negotiation',val:320000,color:'#12A89D'},
+    {stage:'Closed Won',val:406000,color:'#22c55e'},
+  ];
+  const winLoss=[
+    {reason:'Better fit / expertise',wins:38,losses:0},
+    {reason:'Price',wins:0,losses:22},
+    {reason:'Timing not right',wins:0,losses:18},
+    {reason:'Competitive',wins:0,losses:15},
+    {reason:'Referral / relationship',wins:24,losses:0},
+    {reason:'Product / service scope',wins:0,losses:12},
+    {reason:'Thought leadership',wins:20,losses:0},
+  ];
+
+  m.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      ${kpi('Pipeline Created','$4.06M','Marketing-sourced, TTM',18,'#12A89D')}
+      ${kpi('Pipeline Influenced','$6.58M','All mktg touchpoints',22,'#D4920A')}
+      ${kpi('Win Rate','32.0%','Opp → Closed Won',3,'#22c55e')}
+      ${kpi('Avg. Deal Size','$214K','Open opportunities',8,'#3b82f6')}
+      ${kpi('Pipeline Velocity','35d','Opp → Closed (avg)',-18,'#8b5cf6')}
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Active Pipeline by Stage (Current Month, $K)</div>
+        <div class="chart-wrap" style="height:210px"><canvas id="cPStage"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Pipeline Sourced vs Influenced — 12-Month Trend ($K)</div>
+        <div class="chart-wrap" style="height:195px"><canvas id="cPTrend"></canvas></div>
+        <div style="display:flex;gap:14px;margin-top:8px">
+          ${[['Sourced','#12A89D'],['Influenced','#8b5cf6']].map(([l,c])=>`<span style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:#5c7a8a"><span style="width:14px;height:2px;background:${c};display:inline-block;border-radius:1px"></span>${l}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Win/Loss Analysis — Top Reasons</div>
+        <div class="chart-wrap" style="height:180px"><canvas id="cWL"></canvas></div>
+        <div style="display:flex;gap:14px;margin-top:8px">
+          ${[['Wins','#22c55e'],['Losses','#ef4444']].map(([l,c])=>`<span style="display:flex;align-items:center;gap:5px;font-size:9.5px;color:#5c7a8a"><span style="width:8px;height:8px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>`).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Pipeline Health Scorecard</div>
+        <div style="margin-top:4px">
+          ${[
+            ['Marketing-Sourced % of Total Pipeline','39%','≥ 35% target','#22c55e','On Target'],
+            ['Marketing-Influenced % of Total Pipeline','68%','≥ 60% target','#22c55e','On Target'],
+            ['Pipeline Coverage Ratio','3.2x','≥ 3x target','#22c55e','Healthy'],
+            ['Avg. Days to Close','35d','≤ 45d target','#22c55e','Ahead of Target'],
+            ['Pipeline Leak Rate (MQL→Close)','5.4%','≤ 8% target','#22c55e','Healthy'],
+            ['MoM Pipeline Growth Rate','+8.1%','≥ 5% target','#22c55e','On Track'],
+          ].map(([metric,val,bench,c,status])=>`
+            <div class="stage-row" style="grid-template-columns:1fr 55px 95px 80px">
+              <span style="font-size:10px;color:#d8e8f4">${metric}</span>
+              <span style="font-size:11px;font-weight:700;color:#fff;font-family:'Courier New',monospace;text-align:center">${val}</span>
+              <span style="font-size:9px;color:#5c7a8a">${bench}</span>
+              <span class="pill" style="background:rgba(34,197,94,.12);color:#4ade80">${status}</span>
+            </div>`
+          ).join('')}
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    const activeStages=pipeByStage.filter(s=>s.val>0);
+    charts.pstage=new Chart(document.getElementById('cPStage'),{
+      type:'bar',
+      data:{labels:activeStages.map(s=>s.stage),datasets:[{data:activeStages.map(s=>Math.round(s.val/1000)),backgroundColor:activeStages.map(s=>s.color),borderRadius:4}]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{display:false}},y:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>'$'+v+'K'},grid:{color:'rgba(26,48,80,.4)'}}}}
+    });
+    charts.ptrend=new Chart(document.getElementById('cPTrend'),{
+      type:'line',
+      data:{labels:MONTHS,datasets:[
+        {label:'Sourced',data:TREND.map(t=>Math.round(t.pipeline/1000)),borderColor:'#12A89D',backgroundColor:'rgba(18,168,157,.08)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+        {label:'Influenced',data:TREND.map(t=>Math.round(t.pipeline*1.62/1000)),borderColor:'#8b5cf6',backgroundColor:'rgba(139,92,246,.06)',fill:true,tension:.4,pointRadius:2,borderWidth:2},
+      ]},
+      options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>'$'+v+'K'},grid:{color:'rgba(26,48,80,.4)'}}}}
+    });
+    const reasons=winLoss.filter(r=>r.wins>0||r.losses>0);
+    charts.wl=new Chart(document.getElementById('cWL'),{
+      type:'bar',
+      data:{labels:reasons.map(r=>r.reason.length>22?r.reason.substring(0,20)+'…':r.reason),datasets:[
+        {label:'Wins',data:reasons.map(r=>r.wins),backgroundColor:'rgba(34,197,94,.7)',borderRadius:3,barPercentage:.4},
+        {label:'Losses',data:reasons.map(r=>-r.losses),backgroundColor:'rgba(239,68,68,.7)',borderRadius:3,barPercentage:.4},
+      ]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9}},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#7a94a8',font:{size:9}},grid:{display:false}}}}
+    });
+  },50);
+}
+
+function renderChannels(m){
+  const byPipe=CHANNELS.slice().sort((a,b)=>b.pipeline-a.pipeline);
+  const byCPL=CHANNELS.filter(c=>c.spend>0).map(c=>({...c,cpl:Math.round(c.spend/c.leads)})).sort((a,b)=>a.cpl-b.cpl);
+
+  const attrData=ATTR_DATA[activeAttr];
+  const attrCols=['#12A89D','#3b82f6','#D4920A','#8b5cf6','#f59e0b','#22c55e'];
+  const attrNames=['Organic Search','Paid Search','Email','Paid Social','Content','Events/Ref'];
+
+  m.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      ${kpi('Total Program Spend','$1.09M','TTM paid investment',12,'#12A89D')}
+      ${kpi('Blended CPL','$97','All paid channels',-8,'#D4920A')}
+      ${kpi('Blended ROAS','3.9x','Pipeline per $1 spent',18,'#22c55e')}
+      ${kpi('Top Channel','Organic','Highest pipeline share',null,'#3b82f6')}
+      ${kpi('Lowest CPL','Email','$8 per lead',null,'#8b5cf6')}
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Pipeline Contribution by Channel ($K) — TTM</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="cChPipe"></canvas></div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Cost Per Lead — Paid Channels Only (sorted by efficiency)</div>
+        <div class="chart-wrap" style="height:220px"><canvas id="cCPL"></canvas></div>
+        <div style="display:flex;gap:12px;margin-top:8px">
+          ${[['< $50 Efficient','#22c55e'],['$50–$100','#f59e0b'],['> $100 Review','#ef4444']].map(([l,c])=>`<span style="display:flex;align-items:center;gap:4px;font-size:9px;color:#5c7a8a"><span style="width:8px;height:8px;background:${c};border-radius:2px;display:inline-block"></span>${l}</span>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;flex-wrap:wrap;gap:8px">
+          <div class="panel-head" style="margin-bottom:0">Multi-Touch Attribution — Pipeline % by Channel</div>
+          <div class="attr-tab">
+            ${Object.keys(ATTR_DATA).map(a=>`<button class="attr-btn${a===activeAttr?' active':''}" onclick="switchAttr('${a}')">${a}</button>`).join('')}
+          </div>
+        </div>
+        <div style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px">
+          ${attrNames.map((name,i)=>{
+            const pct=Object.values(attrData)[i];
+            return `<div style="text-align:center">
+              <div style="font-size:9px;color:#5c7a8a;margin-bottom:6px">${name}</div>
+              <div style="height:90px;background:rgba(26,48,80,.4);border-radius:4px;display:flex;flex-direction:column;justify-content:flex-end;overflow:hidden">
+                <div style="height:${pct}%;background:${attrCols[i]};border-radius:4px 4px 0 0;transition:height .4s ease;min-height:4px"></div>
+              </div>
+              <div style="font-size:13px;font-weight:700;color:#fff;font-family:'Courier New',monospace;margin-top:5px">${pct}%</div>
+            </div>`;
+          }).join('')}
+        </div>
+        <div style="margin-top:12px;font-size:9.5px;color:#5c7a8a;line-height:1.6">
+          <strong style="color:#c4b5fd">U-Shaped (recommended)</strong> gives 40% credit to first touch + 40% to opportunity creation touch, distributing remaining 20% linearly across middle touches. Best for Sensiba's high-consideration ABM buying cycle.
+        </div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    charts.chpipe=new Chart(document.getElementById('cChPipe'),{
+      type:'bar',
+      data:{labels:byPipe.map(c=>c.name),datasets:[{data:byPipe.map(c=>Math.round(c.pipeline/1000)),backgroundColor:byPipe.map(c=>c.color),borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>'$'+v+'K'},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#7a94a8',font:{size:9.5}},grid:{display:false}}}}
+    });
+    charts.cpl=new Chart(document.getElementById('cCPL'),{
+      type:'bar',
+      data:{labels:byCPL.map(c=>c.name),datasets:[{data:byCPL.map(c=>c.cpl),backgroundColor:byCPL.map(c=>c.cpl<50?'#22c55e':c.cpl<100?'#f59e0b':'#ef4444'),borderRadius:4}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>'$'+v},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#7a94a8',font:{size:9.5}},grid:{display:false}}}}
+    });
+  },50);
+}
+
+function renderCampaigns(m){
+  const sorted=CAMPAIGNS.slice().sort((a,b)=>b.roi-a.roi);
+  const statusColor={'Active':'#22c55e','Paused':'#f59e0b','Ended':'#5c7a8a'};
+  const channelColor={'Content':'#12A89D','Events':'#ec4899','Paid Search':'#3b82f6','Paid Social':'#8b5cf6','Email':'#D4920A'};
+  const topCreative=[
+    {asset:'"The CFO\'s Guide to Audit Risk"',type:'Gated Report',views:4200,leads:380,conv:'9.0%',color:'#12A89D'},
+    {asset:'"SOC 2 in 90 Days" Webinar',type:'On-Demand',views:3100,leads:290,conv:'9.4%',color:'#3b82f6'},
+    {asset:'GRC Compliance Checklist',type:'Tool / Template',views:6800,leads:260,conv:'3.8%',color:'#D4920A'},
+    {asset:'"Sensiba vs. Big 4" Ad Creative',type:'LinkedIn Image',views:182000,leads:180,conv:'0.1%',color:'#8b5cf6'},
+  ];
+
+  m.innerHTML=`
+    <div class="kpi-grid" style="grid-template-columns:repeat(5,1fr)">
+      ${kpi('Active Campaigns','8','Running this quarter',null,'#12A89D')}
+      ${kpi('Total Impressions','2.4M','Paid + organic reach',22,'#D4920A')}
+      ${kpi('Leads Generated',fmt(CAMPAIGNS.reduce((s,c)=>s+c.leads,0)),'Across all campaigns',14,'#8b5cf6')}
+      ${kpi('Best ROI Campaign','1,014%','"State of GRC" Report',null,'#22c55e')}
+      ${kpi('Total Campaign Spend','$285K','This quarter spend',9,'#3b82f6')}
+    </div>
+    <div class="row2" style="grid-template-columns:1fr">
+      <div class="panel">
+        <div class="panel-head">Campaign Performance Table — Current Quarter</div>
+        <div style="margin-top:4px">
+          <div style="display:grid;grid-template-columns:1fr 100px 70px 50px 60px 80px 65px 70px;gap:6px;padding:6px 0;border-bottom:1px solid #1a3050">
+            <span class="tbl-head">Campaign</span>
+            <span class="tbl-head">Channel</span>
+            <span class="tbl-head">Spend</span>
+            <span class="tbl-head">Leads</span>
+            <span class="tbl-head">MQLs</span>
+            <span class="tbl-head">Pipeline</span>
+            <span class="tbl-head">ROI %</span>
+            <span class="tbl-head">Status</span>
+          </div>
+          ${sorted.map((c,i)=>`
+            <div class="camp-row" style="grid-template-columns:1fr 100px 70px 50px 60px 80px 65px 70px;background:${i%2===0?'transparent':'rgba(255,255,255,.015)'}">
+              <span style="color:#d8e8f4;font-weight:600;font-size:11px">${c.name}</span>
+              <span><span class="pill" style="background:${channelColor[c.channel]||'#1a3050'}22;color:${channelColor[c.channel]||'#7a94a8'};border:1px solid ${channelColor[c.channel]||'#1a3050'}44">${c.channel}</span></span>
+              <span style="color:#7a94a8;font-family:'Courier New',monospace">$${fmt(c.spend)}</span>
+              <span style="color:#d8e8f4;text-align:center">${c.leads}</span>
+              <span style="color:#D4920A;font-weight:600;text-align:center">${c.mqls}</span>
+              <span style="color:#22c55e;font-weight:600;font-family:'Courier New',monospace">$${fmt(c.pipeline)}</span>
+              <span style="color:${c.roi>500?'#22c55e':c.roi>200?'#f59e0b':'#ef4444'};font-weight:700;font-family:'Courier New',monospace">${c.roi}%</span>
+              <span><span class="pill" style="background:${statusColor[c.status]}22;color:${statusColor[c.status]}">${c.status}</span></span>
+            </div>`
+          ).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="row2" style="grid-template-columns:1fr 1fr">
+      <div class="panel">
+        <div class="panel-head">Top Performing Content Assets</div>
+        <div style="margin-top:4px">
+          <div style="display:grid;grid-template-columns:1fr 70px 55px 55px;gap:6px;padding:4px 0;border-bottom:1px solid #1a3050;margin-bottom:4px">
+            <span class="tbl-head">Asset</span><span class="tbl-head">Views</span><span class="tbl-head">Leads</span><span class="tbl-head">Conv%</span>
+          </div>
+          ${topCreative.map((a,i)=>`
+            <div style="display:grid;grid-template-columns:1fr 70px 55px 55px;gap:6px;padding:7px 0;border-bottom:1px solid rgba(26,48,80,.3);align-items:center">
+              <div>
+                <div style="font-size:10.5px;font-weight:600;color:#d8e8f4">${a.asset}</div>
+                <div style="font-size:9px;color:#5c7a8a;margin-top:1px">${a.type}</div>
+              </div>
+              <span style="font-size:10.5px;color:#7a94a8;font-family:'Courier New',monospace">${a.views.toLocaleString()}</span>
+              <span style="font-size:11px;font-weight:600;color:${a.color};font-family:'Courier New',monospace">${a.leads}</span>
+              <span style="font-size:10.5px;color:#d8e8f4">${a.conv}</span>
+            </div>`
+          ).join('')}
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head">Campaign ROI Comparison</div>
+        <div class="chart-wrap" style="height:200px"><canvas id="cROI"></canvas></div>
+      </div>
+    </div>`;
+
+  setTimeout(()=>{
+    charts.roi=new Chart(document.getElementById('cROI'),{
+      type:'bar',
+      data:{labels:sorted.map(c=>c.name.length>22?c.name.substring(0,20)+'…':c.name),datasets:[{data:sorted.map(c=>c.roi),backgroundColor:sorted.map(c=>c.roi>700?'#22c55e':c.roi>300?'#f59e0b':'#ef4444'),borderRadius:3}]},
+      options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{ticks:{color:'#5c7a8a',font:{size:9},callback:v=>v+'%'},grid:{color:'rgba(26,48,80,.4)'}},y:{ticks:{color:'#7a94a8',font:{size:9}},grid:{display:false}}}}
+    });
+  },50);
+}
+
+renderTabs();
+renderMain();
+</script>
+</body>
+</html>
